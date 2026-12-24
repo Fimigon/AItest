@@ -1,107 +1,125 @@
 # Mochi and the Moon Bell
 
-![Title screen](docs/title.png)
+![Playing](v2/docs/play.gif)
 
 A small action adventure about cat girls, in C++17 with no libraries.
 
 The Moon Bell of Bellflower Village has gone silent. Mochi, its apprentice bell keeper, has to bring back five
 chimes from five lands, and find out why somebody wanted the world to be quiet.
 
-There are 39 rooms, five bosses, ten lost kittens to find, a shop, a dojo with optional trials, an ending and credits.
+This repository holds two versions:
+
+- **[`v2/`](v2)** is the current game, with a new look, new sound and more to do. The rest of this page is about it.
+- **[`v1/`](v1)** is the first version, kept as it was. It has [its own page](v1/README.md).
 
 | | |
 |---|---|
-| ![Talking to Luna](docs/talk.png) | ![Petal Woods boss](docs/woods.png) |
-| ![Crystal cave](docs/hollow.png) | ![Snowy peak](docs/peak.png) |
+| ![Title](v2/docs/title.png) | ![Opening](v2/docs/opening.png) |
+| ![Talking to Luna](v2/docs/talk.png) | ![Fishing](v2/docs/fishing.png) |
+| ![Crystal Hollow](v2/docs/hollow.png) | ![Silent Shrine](v2/docs/shrine.png) |
 
 ## Build and run
 
 You need `g++` and `make`. Nothing else has to be installed to build it.
 
-**Windows** (MinGW-w64, for example [WinLibs](https://winlibs.com)):
+| | Windows (MinGW-w64, for example [WinLibs](https://winlibs.com)) | Linux |
+|---|---|---|
+| Play V2 | `mingw32-make run` | `make run` |
+| Build V1 | `mingw32-make v1` | `make v1` |
+| Test V2 | `mingw32-make test` | `make test` |
 
-```
-mingw32-make run
-```
-
-**Linux**:
-
-```
-make run
-```
-
-`make test` checks every map and then lets a bot play the whole game.
+Each version keeps its own save file.
 
 ## Controls
+
+The game teaches these one at a time, and lists them under **Controls** in the title and pause menus.
 
 | Action | Keys |
 |---|---|
 | Move | WASD or arrow keys |
-| Swing the bell | J or Z |
-| Dash (also crosses gaps) | K, X or Space |
+| Swing the bell (three in a row for a strong hit) | J or Z |
+| Dash (nothing hurts you, crosses gaps) | K, X or Space |
+| Talk, read, open, fish, pet kittens | E or Enter |
 | Bubble (from the first chime on) | L or C |
-| Bomb (from the second chime on) | I or V |
-| Big spin (from the fourth chime on) | hold J |
-| Talk, read, open | E or Enter |
+| Bell Bomb (from the second chime on) | I or V |
+| Star Dash (from the third chime on) | dash into ice or monsters |
+| Moon Spin (from the fourth chime on) | hold J, then let go |
 | Start a room again | R |
-| Pause | Esc or P |
+| Pause: journal, charms, fish book, volume | Esc or P |
 | Fullscreen | F11 |
 
-The game saves by itself when you change rooms. Losing all hearts means a nap and another try at the same room.
+## What is new in V2
+
+**Look.** V1 used smooth gradients, soft glows and round pastel panels. V2 is pixel art: 640x360 real pixels, one palette
+of 53 colours whose shadows lean blue and lights lean yellow, hard edges, dark outlines and light in steps.
+Trees and grass sway, water moves, clouds pass over the ground, and every area has its own ground texture.
+
+**Animation.** Characters breathe, blink and lean into a run. Hair and tail follow with a delay. A swing has a wind-up,
+a strike and a follow-through. Portraits blink and move their mouths while they talk.
+
+**Hits.** Swings leave a crescent, hits throw sparks and streaks, the game stops for a few frames and the camera is
+pushed in the direction of the blow. Monsters leave in a puff of smoke.
+
+**Sound.** The synthesizer is new: plucked strings, music box, flute, bells, marimba and strings, with reverb and a limiter.
+Effects have layers and vary a little each time. Steps sound different on grass, sand, stone and wood, and every area has its
+own background sound. Drums fade in when monsters are near, and each chime adds an instrument to the village song.
+
+**More to do.**
+
+- An opening in five moving pictures
+- Lessons that are ticked off by doing them, and an arrow that shows the way
+- Requests from the villagers, tracked in a journal
+- Eight charms to earn, two to wear at a time
+- Fishing, with twelve kinds of fish to find
+- Tall grass to cut, hit streaks that pay out, and rescued kittens that move into the village
+
+The 39 rooms, the bosses and the story are the same as in V1.
 
 ## How it is made
 
-There are no image, sound or font files in this repository that the game uses, and it links to no third-party code.
-Everything is built by the program when it starts:
+There are no image, sound or font files that the game uses, and it links to no third-party code.
 
-- **Art**: a small vector renderer (`gfx.h`) fills curves with gradients, outlines and blur. The characters, trees,
-  bosses and menus are drawn with it in `art.h`, `props.h` and `terrain.h`. The lettering is a stroke font made for the game.
-- **Screen**: sprites, lamps and text are drawn in software to a 1280x720 image (`screen.h`, `draw.h`).
-- **Music and sounds**: a synthesizer and nine songs written as notes (`audio.h`).
-- **Game**: rules in `game.h`, maps and story text in `world.h`.
-- **Window, keys and sound output**: `platform.h`.
+| File in `v2/src` | What it does |
+|---|---|
+| `gfx.h` | Fills and strokes curves |
+| `screen.h` | Turns drawings into pixel sprites with the palette; light, text and effects |
+| `font.h` | The letters, drawn as text |
+| `art.h`, `props.h`, `scenery.h` | Characters, monsters, objects, large pictures |
+| `terrain.h` | Paints the ground of a room from its map |
+| `draw.h` | Puts a frame together: world, menus, opening, credits |
+| `game.h`, `world.h` | Rules; maps, story, requests, fish |
+| `audio.h` | Synthesizer, nine songs, sound effects |
+| `platform.h` | Window, keys and sound output |
+| `bot.h` | A bot that plays the game |
 
 "No libraries" needs one honest note. A program has to ask the operating system for a window. On Windows the game calls
-the system's own `user32`, `gdi32` and `winmm`. On Linux it speaks the X11 protocol over a socket, so it does not
-even need the X11 library. On a Wayland desktop it uses XWayland, which most distributions include.
+the system's own `user32`, `gdi32` and `winmm`. On Linux it speaks the X11 protocol over a socket, so it does not even need
+the X11 library. On a Wayland desktop it uses XWayland. For sound on Linux it sends samples to `pacat`, `pw-cat` or `aplay`,
+whichever is there; without one, it runs silently.
 
-For sound on Linux the game sends its samples to whichever standard player is present: `pacat`, `pw-cat` or `aplay`.
-If there is none, the game runs without sound.
+## Tests
 
-## The bot
-
-`src/bot.h` plays the game by pressing the same keys a player has. It solves the block puzzles, fights the bosses
-and reaches the credits, which shows that the game can be finished.
-
-```
-mochi --bot              play everything, print progress
-mochi --bot --seed 3     same, with different luck
-```
-
-It needs about 40 minutes of game time (39.8 to 43.2 in the runs so far).
+`make test` checks the maps, catches every kind of fish, hands in every request, saves and loads, and then lets the bot play
+from start to ending by pressing the same keys a player has.
 
 ## Stats
 
-| | |
-|---|---|
-| Time to build | 46 minutes 22 seconds, after about 7 minutes of art samples |
-| Written by | Claude Opus 5.6 in Claude Code, from a short list of rules |
-| Code | 5,044 lines of C++ in 12 files (4,915 without blank lines) |
-| Libraries | 0 beyond the C++ standard library and the operating system |
-| Downloaded assets | 0 |
-| Content | 39 rooms, 5 bosses, 10 kittens, 9 songs |
-| Full playthrough by the bot | about 40 minutes of game time |
+| | V1 | V2 |
+|---|---|---|
+| Time to build | 46 min 22 s | about 33 min |
+| Lines of C++ | 5,044 | 6,030 |
+| Full playthrough by the bot | about 40 min of game time | 34 to 38 min, without the side activities |
+| Libraries beyond C++ and the operating system | 0 | 0 |
+| Downloaded assets | 0 | 0 |
+
+Both were written by Claude Opus 5.6 in Claude Code, from a short list of rules and feedback on V1.
 
 ## Problems along the way
 
-- **"No libraries" on Windows.** Standard C++ cannot open a window, read keys or play sound. The game has to use the
-  Windows API, so the makefile links `gdi32` and `winmm`. Both are part of Windows, so there is nothing to install.
-- **Windows header names.** `windows.h` defines macros such as `near` and `S_OK`, which clashed with names in the game.
-  Those names had to change.
-- **No X11 library on Linux.** Linking `libX11` would have broken the rule, so the game speaks the X11 protocol itself.
-- **Unfair bosses.** In early versions the bot could not beat four of the five bosses, mostly because touching a resting boss hurt.
-  Now only a moving boss hurts, and each loss makes the next try a little easier.
-- **Stuck bot.** It backed away from one mushroom forever, and one block puzzle took it too long to solve. It learned to
-  swat shots out of the air and got a faster solver.
-- **Testing Linux from a Windows PC.** The Linux version was built and run in a Debian virtual machine. Window, keys,
-  sound and saving worked there. Fullscreen on Linux has not been confirmed.
+- **Colours turned to mud under light.** Snapping lit colours back to the palette made paths pink and grey. Now the sprites
+  use the palette and the light only tints them, in steps.
+- **A loud hiss that no error reported.** Measuring the songs showed that the hi-hat filter was unstable and drowned
+  out the music. It now runs twice per sample.
+- **Monsters hiding in corners.** In closed rooms one could stay out of sight for minutes. Now they come to you.
+- **What has not been checked.** The sound was measured but not judged by ear. Fullscreen on Linux has not been confirmed.
+  Problems from the first version are listed on [its page](v1/README.md).
