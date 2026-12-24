@@ -79,3 +79,29 @@ mochi --bot --seed 3     same, with different luck
 ```
 
 It needs about 40 minutes of game time (39.8 to 43.2 in the runs so far).
+
+## Stats
+
+| | |
+|---|---|
+| Time to build | 46 minutes 22 seconds, after about 7 minutes of art samples |
+| Written by | Claude Opus 5.6 in Claude Code, from a short list of rules |
+| Code | 5,044 lines of C++ in 12 files (4,915 without blank lines) |
+| Libraries | 0 beyond the C++ standard library and the operating system |
+| Downloaded assets | 0 |
+| Content | 39 rooms, 5 bosses, 10 kittens, 9 songs |
+| Full playthrough by the bot | about 40 minutes of game time |
+
+## Problems along the way
+
+- **"No libraries" on Windows.** Standard C++ cannot open a window, read keys or play sound. The game has to use the
+  Windows API, so the makefile links `gdi32` and `winmm`. Both are part of Windows, so there is nothing to install.
+- **Windows header names.** `windows.h` defines macros such as `near` and `S_OK`, which clashed with names in the game.
+  Those names had to change.
+- **No X11 library on Linux.** Linking `libX11` would have broken the rule, so the game speaks the X11 protocol itself.
+- **Unfair bosses.** In early versions the bot could not beat four of the five bosses, mostly because touching a resting boss hurt.
+  Now only a moving boss hurts, and each loss makes the next try a little easier.
+- **Stuck bot.** It backed away from one mushroom forever, and one block puzzle took it too long to solve. It learned to
+  swat shots out of the air and got a faster solver.
+- **Testing Linux from a Windows PC.** The Linux version was built and run in a Debian virtual machine. Window, keys,
+  sound and saving worked there. Fullscreen on Linux has not been confirmed.
